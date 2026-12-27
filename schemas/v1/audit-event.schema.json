@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://jaios.jenr8ed.dev/schemas/v1/audit-event.schema.json",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/audit-event.schema.json",
   "title": "JAIOS AuditEvent",
   "description": "Append-only structured audit record emitted by JAIOS core and gateways. Must never contain raw secrets or unredacted PII.",
   "type": "object",

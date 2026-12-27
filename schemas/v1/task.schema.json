@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://jaios.jenr8ed.dev/schemas/v1/task.schema.json",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/task.schema.json",
   "title": "JAIOS Task",
   "description": "Validated unit of work submitted to the JAIOS core workflow runner.",
   "type": "object",

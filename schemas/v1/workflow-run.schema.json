@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://jaios.jenr8ed.dev/schemas/v1/workflow-run.schema.json",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/workflow-run.schema.json",
   "title": "JAIOS WorkflowRun",
   "description": "Deterministic execution state record for a single JAIOS workflow run.",
   "type": "object",

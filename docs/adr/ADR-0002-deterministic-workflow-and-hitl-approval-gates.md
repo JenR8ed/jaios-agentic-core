@@ -1,6 +1,6 @@
 # ADR-0002: Deterministic Workflows & Human-in-the-Loop (HITL) Approval Gates
 
-- **Status:** Proposed (Phase 0 Baseline)
+- **Status:** Accepted 2026-12-27 (Phase 0 Baseline)
 - **Date:** 2026-12-27
 - **Deciders:** Jennifer McKinley (`@JenR8ed`)
 

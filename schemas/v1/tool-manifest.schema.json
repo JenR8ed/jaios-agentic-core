@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://jaios.jenr8ed.dev/schemas/v1/tool-manifest.schema.json",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/tool-manifest.schema.json",
   "title": "JAIOS ToolManifest",
   "description": "Declarative capability, schema, and security policy contract for a JAIOS tool (local or MCP).",
   "type": "object",

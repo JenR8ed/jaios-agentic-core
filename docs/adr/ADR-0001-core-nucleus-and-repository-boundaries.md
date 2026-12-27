@@ -1,6 +1,6 @@
 # ADR-0001: Core Nucleus & Repository Boundaries
 
-- **Status:** Proposed (Phase 0 Baseline — Ownership Confirmed by Owner 2026-12-27)
+- **Status:** Accepted 2026-12-27 (Phase 0 Baseline — Ownership Confirmed by Owner)
 - **Date:** 2026-12-27
 - **Deciders:** Jennifer McKinley (`@JenR8ed`), Principal Architecture Audit
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://jaios.jenr8ed.dev/schemas/v1/approval-request.schema.json",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/approval-request.schema.json",
   "title": "JAIOS ApprovalRequest",
   "description": "Human-in-the-loop (HITL) approval gate request and operator decision record.",
   "type": "object",
