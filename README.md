@@ -49,6 +49,18 @@ The goal is a reproducible operating layer for AI-assisted engineering work, not
 - auditable workflows
 - provider-agnostic integrations where practical
 
+## Architecture Baseline (Phase 0)
+
+The canonical Phase 0 architecture documentation and `v1` schemas live in this repository:
+
+- [Architecture Documentation Index](docs/README.md)
+- [Repository Responsibilities & Ownership Matrix](docs/architecture/repository-responsibilities.md)
+- [System Boundaries](docs/architecture/system-boundaries.md)
+- [Architecture Diagrams (C4 Context, Container, Lifecycle & Trust Boundaries)](docs/architecture/diagrams.md)
+- [Contracts & Lifecycle States (`v1`)](docs/contracts/contracts-and-lifecycle.md) and [`schemas/v1/`](schemas/v1/)
+- [Architecture Decision Records (ADRs)](docs/adr/README.md)
+- [Security Threat Model](docs/security/threat-model.md) and [Workspace Boundary Policy](docs/security/workspace-boundary-policy.md)
+
 ## Roadmap
 
 1. Define core agent state and contracts

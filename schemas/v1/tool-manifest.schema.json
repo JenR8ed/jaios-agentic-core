@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaios.jenr8ed.dev/schemas/v1/tool-manifest.schema.json",
+  "title": "JAIOS ToolManifest",
+  "description": "Declarative capability, schema, and security policy contract for a JAIOS tool (local or MCP).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "tool_version",
+    "description",
+    "transport",
+    "risk_tier",
+    "requires_approval",
+    "idempotent",
+    "timeout_seconds",
+    "input_schema"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "tool_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "transport": {
+      "type": "string",
+      "enum": ["local_python", "mcp_http", "mcp_stdio", "cli_allowlisted"]
+    },
+    "provider_repo": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Owning repository (e.g. 'jaios-agentic-core', 'jaios-notion-gateway')."
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["read", "local_write", "external_write", "destructive"]
+    },
+    "requires_approval": {
+      "type": "boolean",
+      "description": "Must be true for external_write and destructive risk tiers."
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+    },
+    "max_retries": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "default": 0
+    },
+    "workspace_confined": {
+      "type": "boolean",
+      "default": true,
+      "description": "If true, all filesystem arguments must resolve strictly inside task workspace_root."
+    },
+    "required_secret_names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+      },
+      "default": [],
+      "description": "Doppler environment variable names required at runtime (names only, never values)."
+    },
+    "input_schema": {
+      "type": "object",
+      "description": "JSON Schema describing valid tool arguments."
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "Optional JSON Schema describing structured tool return payloads."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "risk_tier": { "enum": ["external_write", "destructive"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "requires_approval": { "const": true }
+        }
+      }
+    }
+  ]
+}

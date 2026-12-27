@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jaios.jenr8ed.dev/schemas/v1/workflow-run.schema.json",
+  "title": "JAIOS WorkflowRun",
+  "description": "Deterministic execution state record for a single JAIOS workflow run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "task_id",
+    "correlation_id",
+    "workflow_name",
+    "status",
+    "steps",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workflow_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "PLANNING",
+        "RUNNING",
+        "AWAITING_APPROVAL",
+        "VERIFYING",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "runtime_adapter": {
+      "type": "string",
+      "description": "Identifier of the agent/runtime adapter used (e.g. 'mock', 'openai_agents_sdk', 'google_adk').",
+      "default": "mock"
+    },
+    "current_step_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pending_approval_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step_id", "name", "kind", "status"],
+        "properties": {
+          "step_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "kind": {
+            "type": "string",
+            "enum": ["deterministic", "agent_call", "tool_call", "approval_gate", "verification"]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "RUNNING",
+              "AWAITING_APPROVAL",
+              "SUCCEEDED",
+              "DENIED",
+              "FAILED",
+              "SKIPPED",
+              "CANCELLED"
+            ]
+          },
+          "started_at": { "type": ["string", "null"], "format": "date-time" },
+          "completed_at": { "type": ["string", "null"], "format": "date-time" },
+          "attempt": { "type": "integer", "minimum": 0, "default": 0 },
+          "output_summary": { "type": ["string", "null"], "maxLength": 2000 },
+          "error_code": { "type": ["string", "null"], "maxLength": 64 },
+          "error_message": { "type": ["string", "null"], "maxLength": 1000 }
+        }
+      }
+    },
+    "verification": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["passed", "checks"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "passed"],
+            "properties": {
+              "name": { "type": "string" },
+              "passed": { "type": "boolean" },
+              "details": { "type": "string", "maxLength": 500 }
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "maxLength": 64 },
+        "message": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  }
+}
