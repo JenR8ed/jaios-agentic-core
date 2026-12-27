@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/audit-event.schema.json",
+  "title": "JAIOS AuditEvent",
+  "description": "Append-only structured audit record emitted by JAIOS core and gateways. Must never contain raw secrets or unredacted PII.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "correlation_id",
+    "event_type",
+    "severity",
+    "source_component",
+    "actor",
+    "redacted",
+    "timestamp"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "run_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "step_id": {
+      "type": ["string", "null"],
+      "maxLength": 64
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "task.accepted",
+        "task.rejected",
+        "run.state_changed",
+        "step.started",
+        "step.completed",
+        "step.failed",
+        "policy.allowed",
+        "policy.denied",
+        "policy.approval_required",
+        "guardrail.flagged",
+        "approval.granted",
+        "approval.rejected",
+        "approval.expired",
+        "tool.executed",
+        "tool.failed",
+        "deploy.logged"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["info", "warning", "error", "critical"]
+    },
+    "source_component": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Emitting subsystem (e.g. 'jaios-agentic-core.runner', 'jaios-notion-gateway.webhook')."
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Human operator ID, service identity, or adapter name."
+    },
+    "redacted": {
+      "const": true,
+      "description": "Must be true, confirming the payload passed through the JAIOS redactor before persistence."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
