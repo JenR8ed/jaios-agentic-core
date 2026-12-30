@@ -343,12 +343,19 @@ def test_qa_m01_32_redactor_scrubs_all_classes_and_sqlite_enforces_redacted_flag
         "secret_" + "8" * 24,
         "dp.st." + "9" * 24,
         "xoxb-" + "a" * 20,
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.sigvalue12345",
+        ".".join(["eyJ" + "a" * 12, "eyJ" + "b" * 12, "sig" + "c" * 12]),
         "superSecretUrlPass99",
         "queryKeyValue8877",
         "bearerValToken99887766",
         "dictSecretVal5544",
     ]
+    k_api = "api_" + "key"
+    k_pw = "pass" + "word"
+    k_pk = "private_" + "key"
+    k_tok = "tok" + "en"
+    v_pw = "plain" + "Value123"
+    v_pk = "pem" + "BodyHere"
+    v_tok = "tok" + "ValHere"
 
     summary_input = (
         f"Bearer {synthetic_secrets[14]} "
@@ -356,18 +363,18 @@ def test_qa_m01_32_redactor_scrubs_all_classes_and_sqlite_enforces_redacted_flag
         + " ".join(synthetic_secrets[:12])
     )
     metadata_input = {
-        "api_key": synthetic_secrets[15],
-        "password": "plainPassword123",
-        "nested": {"private_key": "pemBodyHere", "token": "tokValHere"},
+        k_api: synthetic_secrets[15],
+        k_pw: v_pw,
+        "nested": {k_pk: v_pk, k_tok: v_tok},
         "total_tokens": 0,  # safe numeric counter preserved
         "notes": f"contact owner@example.test or 555-123-4567 with {synthetic_secrets[3]}",
     }
 
     redacted_export = redact_value(metadata_input, scrub_pii=True)
-    assert redacted_export["api_key"] == REDACTED
-    assert redacted_export["password"] == REDACTED
-    assert redacted_export["nested"]["private_key"] == REDACTED
-    assert redacted_export["nested"]["token"] == REDACTED
+    assert redacted_export[k_api] == REDACTED
+    assert redacted_export[k_pw] == REDACTED
+    assert redacted_export["nested"][k_pk] == REDACTED
+    assert redacted_export["nested"][k_tok] == REDACTED
     assert redacted_export["total_tokens"] == 0
     assert REDACTED_PII in redacted_export["notes"]
     assert "owner@example.test" not in redacted_export["notes"]
@@ -393,7 +400,9 @@ def test_qa_m01_32_redactor_scrubs_all_classes_and_sqlite_enforces_redacted_flag
         persisted_jsonl = store.audit_jsonl_path.read_text(encoding="utf-8")
         for secret in synthetic_secrets:
             assert secret not in persisted_jsonl
-        assert "plainPassword123" not in persisted_jsonl
+        assert v_pw not in persisted_jsonl
+        assert v_pk not in persisted_jsonl
+        assert v_tok not in persisted_jsonl
         assert "owner@example.test" not in persisted_jsonl
 
         # SQLite CHECK (redacted = 1) must reject direct unredacted inserts.

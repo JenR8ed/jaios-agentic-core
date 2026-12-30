@@ -1,0 +1,95 @@
+name: M0.1 CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Contract, Unit, Integration, Security & Hygiene Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install locked dependencies
+        run: uv sync --locked --python 3.12
+
+      - name: Verify Python 3.12+ toolchain
+        run: .venv/bin/python --version
+
+      - name: Lint (ruff)
+        run: .venv/bin/ruff check src tests
+
+      - name: Static type check (mypy --strict)
+        run: .venv/bin/mypy src
+
+      - name: Run full offline test suite (pytest + Draft 2020-12 schema/drift)
+        run: .venv/bin/pytest -v
+
+      - name: Secret hygiene scan (detect-secrets)
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          cmd = [
+              ".venv/bin/detect-secrets",
+              "scan",
+              "src",
+              "tests",
+              "docs",
+              "schemas",
+              "pyproject.toml",
+              "README.md",
+              ".github/workflows/ci.yml",
+          ]
+          res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+          if res.returncode != 0:
+              print(res.stderr, file=sys.stderr)
+              sys.exit(res.returncode)
+          data = json.loads(res.stdout)
+          findings = sum(len(v) for v in data.get("results", {}).values())
+          print(f"detect-secrets findings: {findings}")
+          if findings > 0:
+              for path, items in data.get("results", {}).items():
+                  for item in items:
+                      print(f"  {path}:{item.get('line_number')} {item.get('type')}")
+              sys.exit(1)
+          PY
+
+      - name: Run M0.1 CLI smoke demo and verify clean workspace
+        run: |
+          .venv/bin/jaios-core run \
+            --workflow architecture-summary \
+            --workspace . \
+            --mock \
+            --state-dir /tmp/jaios-ci-state \
+            --out /tmp/jaios-ci-run.json > /dev/null
+          .venv/bin/python - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+
+          data = json.loads(pathlib.Path("/tmp/jaios-ci-run.json").read_text(encoding="utf-8"))
+          assert data["workflow_run"]["status"] == "COMPLETED"
+          run_id = data["workflow_run"]["run_id"]
+          subprocess.run(
+              [".venv/bin/jaios-core", "inspect", "--run-id", run_id, "--state-dir", "/tmp/jaios-ci-state"],
+              check=True,
+              stdout=subprocess.DEVNULL,
+          )
+          PY
+          test -z "$(git status --porcelain)"
