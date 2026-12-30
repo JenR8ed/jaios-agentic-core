@@ -12,8 +12,8 @@ From your workstation (WSL2 or wherever the workspace lives):
 python3 jaios_verify.py list
 
 python3 jaios_verify.py g0 \
-  --workspace ~/path/to/agent-workspace \
-  --compose ~/path/to/secure_agent_workspace \
+  --workspace ~/path/to/local-workspace \
+  --compose ~/path/to/local-workspace \
   --proxy-url https://your-production-chat-endpoint \
   --mcp-url https://your-mcp-endpoint \
   --repo JenR8ed/jaios-agentic-core \
@@ -34,7 +34,7 @@ Every flag is optional. A check without its input reports `MANUAL` with instruct
 | G0-6 | Repo locked down | Branch protection + secret scanning via your local `gh` auth, read-only |
 | G0-7 | MCP write surface contained | Unauthenticated POST to `--mcp-url`, expects 401/403 |
 
-Some things no script can verify: that the old tunnel token was actually rotated, that per-role credentials are scoped, that destructive MCP ops are disabled. Those appear as `owner_confirmation_needed` in the evidence. Confirm them explicitly when you send the result back.
+Some things no script can verify: that previously exposed credentials were actually rotated, that per-role credentials are scoped, that destructive MCP ops are disabled. Those appear as `owner_confirmation_needed` in the evidence. Confirm them explicitly when you send the result back.
 
 ## Output and logging
 
