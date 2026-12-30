@@ -62,6 +62,30 @@
       "type": ["string", "null"],
       "format": "uuid"
     },
+    "budgets": {
+      "type": "object",
+      "description": "Deterministic execution ceilings enforced by the workflow runner.",
+      "additionalProperties": false,
+      "properties": {
+        "max_steps": { "type": "integer", "minimum": 1 },
+        "max_tool_calls": { "type": "integer", "minimum": 0 },
+        "wall_clock_seconds": { "type": "integer", "minimum": 1 },
+        "max_tokens": { "type": "integer", "minimum": 0 },
+        "max_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "budget_usage": {
+      "type": "object",
+      "description": "Measured resource consumption recorded for this run.",
+      "additionalProperties": false,
+      "properties": {
+        "steps_executed": { "type": "integer", "minimum": 0, "default": 0 },
+        "tool_calls": { "type": "integer", "minimum": 0, "default": 0 },
+        "elapsed_seconds": { "type": "number", "minimum": 0, "default": 0 },
+        "total_tokens": { "type": "integer", "minimum": 0, "default": 0 },
+        "estimated_cost_usd": { "type": "number", "minimum": 0, "default": 0 }
+      }
+    },
     "steps": {
       "type": "array",
       "items": {

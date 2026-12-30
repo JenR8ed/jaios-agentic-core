@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/execution-report.schema.json",
+  "title": "JAIOS ExecutionReport",
+  "description": "Structured, provenance-bearing report emitted by a JAIOS role for an assignment. Must never contain credentials, raw PII, or unredacted host paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "correlation_id",
+    "assignment_id",
+    "actor_role",
+    "execution_status",
+    "provenance",
+    "findings",
+    "work",
+    "verification",
+    "dependencies",
+    "handoff",
+    "budget",
+    "redacted",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "assignment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{1,63}$"
+    },
+    "actor_role": {
+      "type": "string",
+      "enum": ["architect", "engineer", "qa", "devops", "research"]
+    },
+    "execution_status": {
+      "type": "string",
+      "enum": ["not_started", "in_progress", "blocked", "completed"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "branch",
+        "commit_sha",
+        "contract_version",
+        "prompt_version",
+        "model_provider_version"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "commit_sha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{7,40}$"
+        },
+        "contract_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "prompt_version": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model_provider_version": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verified_facts", "assumptions", "risks"],
+      "properties": {
+        "verified_facts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "risks": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      }
+    },
+    "work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files_inspected", "files_created", "files_modified"],
+      "properties": {
+        "files_inspected": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
+        "files_created": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
+        "files_modified": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tests_executed",
+        "test_results",
+        "security_checks",
+        "outstanding_failures",
+        "evidence_refs"
+      ],
+      "properties": {
+        "tests_executed": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "test_results": { "type": "string", "maxLength": 2000 },
+        "security_checks": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "outstanding_failures": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "verification_result_id": {
+          "type": ["string", "null"],
+          "format": "uuid"
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["other_roles_required", "decisions_required", "external_dependencies"],
+      "properties": {
+        "other_roles_required": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
+        "decisions_required": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "external_dependencies": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deliverables",
+        "outstanding_work",
+        "recommended_next_role",
+        "human_approval_required"
+      ],
+      "properties": {
+        "deliverables": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "outstanding_work": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "recommended_next_role": {
+          "type": "string",
+          "enum": ["owner", "architect", "engineer", "qa", "devops", "research", "none"]
+        },
+        "human_approval_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_time", "tool_calls", "tokens_or_cost"],
+      "properties": {
+        "wall_time": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tool_calls": { "type": "integer", "minimum": 0 },
+        "tokens_or_cost": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "redacted": {
+      "const": true,
+      "description": "Confirms no credentials, raw PII, or unredacted host paths appear in this report."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "execution_status": { "const": "completed" }
+        },
+        "required": ["execution_status"]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "properties": {
+              "evidence_refs": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

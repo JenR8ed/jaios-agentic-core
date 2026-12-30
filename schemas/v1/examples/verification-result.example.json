@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "verification_id": "22222222-3333-4444-8555-666666666666",
+  "correlation_id": "11111111-2222-4333-8444-555555555555",
+  "assignment_id": "JAIOS-M01-A1",
+  "actor_role": "qa",
+  "gate": "G1",
+  "overall_status": "pass",
+  "provenance": {
+    "repository": "JenR8ed/jaios-agentic-core",
+    "branch": "docs/m01-contract-freeze",
+    "commit_sha": "04e7ace",
+    "tool": "jaios-contract-check",
+    "platform": "Linux"
+  },
+  "summary": {
+    "pass": 2,
+    "fail": 0,
+    "manual": 0,
+    "total": 2
+  },
+  "checks": [
+    {
+      "check_id": "G1-1",
+      "title": "All v1 JSON Schemas parse and satisfy schema structure checks",
+      "status": "pass",
+      "command": "python3 validate_schemas.py",
+      "exit_code": 0,
+      "summary": "8 v1 schemas and 3 fixtures validated without error.",
+      "evidence_refs": [
+        "schemas/v1/"
+      ],
+      "evidence": {
+        "schemas_checked": 8,
+        "fixtures_checked": 3
+      }
+    },
+    {
+      "check_id": "G1-2",
+      "title": "Secret scan clean across contract freeze artifacts",
+      "status": "pass",
+      "command": "detect-secrets scan docs/ schemas/v1/",
+      "exit_code": 0,
+      "summary": "Zero secret findings reported.",
+      "evidence_refs": [
+        "docs/m01/contract-freeze.md"
+      ],
+      "evidence": {
+        "findings": 0
+      }
+    }
+  ],
+  "evidence_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "redacted": true,
+  "created_at": "2026-12-30T18:10:00Z"
+}
