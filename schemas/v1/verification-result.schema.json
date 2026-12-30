@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/verification-result.schema.json",
+  "title": "JAIOS VerificationResult",
+  "description": "Independent, reproducible verification evidence for a JAIOS gate or milestone acceptance matrix. Never contains secret values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verification_id",
+    "correlation_id",
+    "actor_role",
+    "gate",
+    "overall_status",
+    "summary",
+    "checks",
+    "evidence_hash",
+    "redacted",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "verification_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "assignment_id": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{1,63}$"
+    },
+    "actor_role": {
+      "type": "string",
+      "enum": ["qa", "devops", "architect", "owner", "ci"],
+      "description": "Role or automated verifier that executed the checks."
+    },
+    "gate": {
+      "type": "string",
+      "enum": ["G0", "G1", "G2", "G3", "G4", "M0.1", "custom"]
+    },
+    "overall_status": {
+      "type": "string",
+      "enum": ["pass", "fail", "manual"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "commit_sha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{7,40}$"
+        },
+        "tool": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "fail", "manual", "total"],
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "manual": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_id", "title", "status", "summary"],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{1,63}$"
+          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail", "manual"]
+          },
+          "command": { "type": ["string", "null"], "maxLength": 500 },
+          "exit_code": { "type": ["integer", "null"] },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "evidence_refs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "default": []
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": true,
+            "default": {}
+          }
+        }
+      }
+    },
+    "evidence_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex digest over canonical JSON of the checks array."
+    },
+    "redacted": {
+      "const": true,
+      "description": "Confirms no secret values, raw PII, or unredacted host paths appear in this result."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

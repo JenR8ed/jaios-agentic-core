@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "assignment_id": "JAIOS-M01-E1",
+  "correlation_id": "11111111-2222-4333-8444-555555555555",
+  "actor_role": "owner",
+  "role": "engineer",
+  "objective": "Implement the M0.1 local read-only jaios_core library and CLI vertical slice in mock mode.",
+  "inputs": [
+    {
+      "ref": "docs/handoff/JAIOS_AGENT_HANDOFF.md",
+      "commit_sha": "1e92207",
+      "notes": "Canonical M0.1 governance and Section 14 settled decisions."
+    },
+    {
+      "ref": "docs/m01/contract-freeze.md",
+      "notes": "Frozen AgentRuntime port, read_workspace_file ToolManifest, workflow states, and storage DDL."
+    }
+  ],
+  "scope": {
+    "repository": "JenR8ed/jaios-agentic-core",
+    "base_branch": "main",
+    "base_commit_sha": "04e7ace",
+    "branch": "feat/m01-core-runtime",
+    "worktree": null,
+    "files_in_scope": [
+      "pyproject.toml",
+      "src/jaios_core/**",
+      "tests/**"
+    ],
+    "files_out_of_scope": [
+      "docs/adr/ADR-0001-*.md",
+      "schemas/v1/*.schema.json"
+    ]
+  },
+  "permissions": {
+    "tool_allowlist": ["read_workspace_file"],
+    "risk_tiers_allowed": ["read", "local_write"],
+    "network": "none"
+  },
+  "budgets": {
+    "max_steps": 20,
+    "max_tool_calls": 25,
+    "wall_clock_seconds": 60,
+    "max_tokens": 0,
+    "max_cost_usd": 0
+  },
+  "definition_of_done": [
+    "Mock mode runs the architecture-summary vertical slice with zero network calls and zero credentials.",
+    "All v1 contract, state-machine, path-confinement, and redaction tests pass."
+  ],
+  "dependencies": ["JAIOS-M01-A1"],
+  "stop_conditions": [
+    "A required contract breaks an invariant in JAIOS_AGENT_HANDOFF.md Section 3."
+  ],
+  "human_approval_required_for": ["push", "open_pr", "merge", "permission_expansion"],
+  "report_format": "ExecutionReport v1",
+  "created_at": "2026-12-30T18:00:00Z"
+}
