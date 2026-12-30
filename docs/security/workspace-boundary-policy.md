@@ -1,6 +1,6 @@
 # JAIOS Workspace Boundary & Tool Permission Policy
 
-**Document Status:** Phase 0 Baseline  
+**Document Status:** Phase 0 Baseline (Section 3.3 amended 2026-12-30 per Gate G1 `DR-3` & `U-1`/`U-2` resolutions)  
 **Enforcement Target:** `jaios_core.policy` (Phase 1) and all future MCP / runtime adapters (Phase 2+).
 
 ---
@@ -41,10 +41,10 @@ Every `Task` specifies an explicit `workspace_root`. The Core Policy Engine enfo
    - `local_write`: Requires HITL approval by default unless the workflow explicitly runs in an approved sandboxed branch policy.
    - `external_write`: **Always requires HITL approval.**
    - `destructive`: **Always requires HITL approval** plus explicit human-readable target/diff preview in `ApprovalRequest.action_summary`.
-3. **Approval Binding & Expiration:**
-   - Core computes `action_hash = sha256(canonical_json({"tool_name": ..., "arguments": ..., "workspace_root": ...}))`.
+3. **Approval Binding & Expiration *(amended 2026-12-30 per DR-3 & U-1/U-2)*:**
+   - Core binds `action_hash` to the 5-element JSON array `[tool_name, arguments, workspace_root, tool_manifest_version, environment]` (default `environment` for M0.1: `"local"`), serialized canonically via `json.dumps(tuple, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")` and hashed with lowercase SHA-256 hex.
    - Before executing an approved step, Core re-computes `action_hash`, confirms `status == "APPROVED"`, confirms `now_utc < expires_at`, and marks the approval consumed (single-use).
-   - Any mismatch or expiration transitions the step to `DENIED` / run to `CANCELLED` with zero side effects.
+   - Any mismatch, replay, or expiration fails closed (`APPROVAL_INVALID`), transitions the step to `DENIED` and the `WorkflowRun` to `FAILED` (not `CANCELLED`; cancellation is owner-initiated only) with zero side effects, and emits `approval.expired` (on expiration) or `policy.denied` + `tool.denied` (on hash mismatch or replay).
 
 ---
 
