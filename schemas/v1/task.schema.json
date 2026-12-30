@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/task.schema.json",
+  "title": "JAIOS Task",
+  "description": "Validated unit of work submitted to the JAIOS core workflow runner.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "correlation_id",
+    "workflow_name",
+    "title",
+    "source",
+    "workspace_root",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workflow_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+      "description": "Identifier of a registered deterministic workflow template."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "cli",
+        "vscode_extension",
+        "web_command_center",
+        "notion_webhook",
+        "github_action",
+        "fixture"
+      ]
+    },
+    "requested_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "workspace_root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Canonical absolute path to the allowed workspace boundary for this task."
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "normal", "high", "critical"],
+      "default": "normal"
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Workflow-specific typed input parameters (must not contain raw secrets).",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "untrusted_inputs": {
+      "type": "array",
+      "description": "External text/content explicitly tagged as untrusted data for guardrail screening.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "origin", "content"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "origin": {
+            "type": "string",
+            "enum": ["ocr", "webhook", "notion", "web", "email", "repo_file", "other"]
+          },
+          "content": { "type": "string", "maxLength": 50000 }
+        }
+      },
+      "default": []
+    },
+    "dry_run": {
+      "type": "boolean",
+      "default": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

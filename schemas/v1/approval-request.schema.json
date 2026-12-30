@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jenr8edai.com/schemas/jaios/v1/approval-request.schema.json",
+  "title": "JAIOS ApprovalRequest",
+  "description": "Human-in-the-loop (HITL) approval gate request and operator decision record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "approval_id",
+    "run_id",
+    "step_id",
+    "correlation_id",
+    "tool_name",
+    "risk_tier",
+    "action_summary",
+    "action_hash",
+    "status",
+    "requested_at",
+    "expires_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "approval_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "step_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tool_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["local_write", "external_write", "destructive"]
+    },
+    "action_summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Human-readable description of the exact side effect proposed."
+    },
+    "redacted_arguments": {
+      "type": "object",
+      "description": "Sanitized tool arguments previewed to the operator (secrets/PII redacted).",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "action_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex digest binding approval strictly to (tool_name, canonical_arguments, workspace_root)."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "APPROVED", "REJECTED", "EXPIRED", "REVOKED"]
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["decided_by", "decided_at", "outcome"],
+      "properties": {
+        "decided_by": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "decided_at": { "type": "string", "format": "date-time" },
+        "outcome": { "type": "string", "enum": ["APPROVED", "REJECTED", "REVOKED"] },
+        "rationale": { "type": "string", "maxLength": 1000 }
+      }
+    }
+  }
+}
