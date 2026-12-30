@@ -1,12 +1,12 @@
 # JAIOS M0.1 Contract Freeze Specification (Gate G1)
 
-**Status:** Proposed for Gate G1 Freeze (Architect deliverable for `JAIOS-M01-A1`)  
+**Status:** Gate G1 Decisions Settled 2026-12-30 (Ready for G1 Sign-Off / Merge on `docs/m01-contract-freeze`)  
 **Date:** 2026-12-30  
 **Base Commit:** `04e7ace` (`main`)  
 **Authoritative Handoff:** [`docs/handoff/JAIOS_AGENT_HANDOFF.md`](../handoff/JAIOS_AGENT_HANDOFF.md) (`1e92207`)  
 **Schema Standard:** JSON Schema Draft 2020-12 (`schemas/v1/*.schema.json`)
 
-> **Scope:** Defines the minimal, deterministic contract freeze for M0.1 (*one boring, reproducible, hard-to-escape local core library + CLI*). All Section 14 decisions from Handoff v2 are treated as settled. Open operational choices are listed as explicit Decision Requests in Section 9 for owner resolution—not decided here.
+> **Scope:** Defines the minimal, deterministic contract freeze for M0.1 (*one boring, reproducible, hard-to-escape local core library + CLI*). All Section 14 decisions from Handoff v2 and all Gate G1 decisions (`DR-1` through `DR-6`, settled 2026-12-30) are reflected below.
 
 ---
 
@@ -32,23 +32,23 @@
 1. **`AuditEvent.event_type` gap (blocking — resolved in this freeze):** Handoff v2 Sections 6–7 require `tool.denied`, audited budget exhaustion, cancellation, approval revocation, and illegal transition warnings. Added `tool.denied`, `budget.exceeded`, `run.cancelled`, `approval.revoked`, and `workflow.invalid_transition` additively to `schemas/v1/audit-event.schema.json`.
 2. **`WorkflowRun` budget fields gap (blocking — resolved in this freeze):** Handoff v2 Section 6 requires per-run budgets (`max_steps`, `max_tool_calls`, `wall_clock_seconds`, `max_tokens`, `max_cost_usd`). Because `workflow-run.schema.json` enforces `additionalProperties: false`, added optional `budgets` and `budget_usage` objects additively.
 3. **`VERIFYING -> CANCELLED` lifecycle discrepancy (reconciled here):** `docs/contracts/contracts-and-lifecycle.md` omits `CANCELLED` from `VERIFYING`, while Handoff v2 Section 6 states cancellation is a first-class transition from any non-terminal state. Section 5 below allows `VERIFYING -> CANCELLED`.
-4. **`ApprovalRequest.action_hash` tuple discrepancy (flagged as DR-3):** Accepted `ADR-0002` and `schemas/v1/approval-request.schema.json` describe a 3-tuple `(tool_name, canonical_arguments, workspace_root)`, whereas Handoff v2 Section 6 and `docs/security/threat-model.md` specify a 5-tuple adding `tool_manifest_version` and `environment`. `approval-request.schema.json` is left untouched pending owner decision DR-3.
+4. **`ApprovalRequest.action_hash` tuple reconciled (DR-3 settled):** Owner confirmed the 5-tuple `(tool_name, canonical_json(arguments), workspace_root, tool_manifest_version, environment)` so approvals bind `tool_manifest_version` and `environment`. Amended `ADR-0002` and `schemas/v1/approval-request.schema.json` description accordingly.
 5. **`tools/jaios-verify` output vs. frozen `VerificationResult`:** The Phase 0 `jaios_verify.py` prototype emits `generated_at`/`tool`/`kind` fields predating Handoff v2 Section 8. `schemas/v1/verification-result.schema.json` freezes the canonical M0.1 contract (`verification_id`, `actor_role`, `overall_status`, `created_at`, `provenance`); `jaios_verify.py` alignment is deferred to when it becomes `jaios-core verify`.
-6. **CI & Host Toolchain:** `.github/workflows/` does not exist yet on `main` (`.github/` contains only `CODEOWNERS`). The local audit host currently runs Python 3.10.12 with `jsonschema 3.2.0` (Draft 7 validator) rather than Python 3.12+ / `jsonschema>=4.20` (Draft 2020-12) — flagged as DR-1.
-7. **Minor Phase 0 doc hygiene notes:** `docs/README.md` still references branch `docs/phase-0-architecture-baseline`, and `docs/adr/ADR-0004` + `docs/audits/2026-12-27-phase-0-discovery-audit.md` retain a workspace directory path from PR #2 (left untouched outside this freeze's core scope).
+6. **CI & Host Toolchain (DR-1 & DR-6 settled):** `.github/workflows/` does not exist yet on `main` (`.github/` contains only `CODEOWNERS`). Initial CI lands in E1 (DR-6), and E1 provisions a project `.venv` with Python 3.12+ and `jsonschema>=4.20` without altering the system Python (DR-1).
+7. **Minor Phase 0 doc hygiene notes:** `docs/README.md` still references branch `docs/phase-0-architecture-baseline`, and `docs/audits/2026-12-27-phase-0-discovery-audit.md` retains an early workspace path note from PR #2 (`ADR-0004` generalized in this branch).
 
 ---
 
 ## 2. Frozen `v1` Schema Catalog (`schemas/v1/`)
 
-All `v1` schemas use JSON Schema Draft 2020-12, `additionalProperties: false`, `schema_version: "1.0.0"`, UUID `correlation_id`, and ISO-8601 UTC `date-time` timestamps. JSON Schema in `schemas/v1/` is canonical; Python Pydantic v2 models are derived from or validated against these schemas in CI (Handoff v2 Decision 4).
+All `v1` schemas use JSON Schema Draft 2020-12, `additionalProperties: false`, `schema_version: "1.0.0"`, UUID `correlation_id`, and ISO-8601 UTC `date-time` timestamps. JSON Schema in `schemas/v1/` is canonical; per Handoff v2 Decision 4 and Gate G1 `DR-2`, E1 implements hand-written Pydantic v2 models validated bidirectionally against `schemas/v1/*.schema.json` using `jsonschema` Draft 2020-12 in CI (no code-generator dependency).
 
 | Schema | Status in M0.1 Freeze | Notes |
 |---|---|---|
 | [`task.schema.json`](../../schemas/v1/task.schema.json) | Unchanged (sufficient) | Task intake contract with `untrusted_inputs` tagging |
 | [`workflow-run.schema.json`](../../schemas/v1/workflow-run.schema.json) | Additive optional fields | Added optional `budgets` and `budget_usage` objects |
 | [`tool-manifest.schema.json`](../../schemas/v1/tool-manifest.schema.json) | Unchanged (sufficient) | Enforces `requires_approval: true` for `external_write`/`destructive` |
-| [`approval-request.schema.json`](../../schemas/v1/approval-request.schema.json) | Unchanged (pending DR-3) | Hash regex (`^[a-f0-9]{64}$`) valid for both 3-tuple and 5-tuple |
+| [`approval-request.schema.json`](../../schemas/v1/approval-request.schema.json) | Description updated (DR-3) | Binds 5-tuple `(tool_name, canonical_json(arguments), workspace_root, tool_manifest_version, environment)`; hash regex unchanged |
 | [`audit-event.schema.json`](../../schemas/v1/audit-event.schema.json) | Additive enum values | Added `tool.denied`, `budget.exceeded`, `run.cancelled`, `approval.revoked`, `workflow.invalid_transition` |
 | [`agent-assignment.schema.json`](../../schemas/v1/agent-assignment.schema.json) | **New (frozen)** | Fixture: `schemas/v1/examples/agent-assignment.example.json` |
 | [`execution-report.schema.json`](../../schemas/v1/execution-report.schema.json) | **New (frozen)** | Enforces `evidence_refs` non-empty when `execution_status == "completed"`; fixture: `schemas/v1/examples/execution-report.example.json` |
@@ -184,9 +184,10 @@ The **only** tool shipped in M0.1. All limits live in this manifest and policy c
 - **Path confinement:** Reject absolute paths, NUL bytes (`\x00`), glob characters (`*`, `?`, `[`, `]`), and `..` traversal. Resolve `workspace_root = Path(root).resolve(strict=True)` and verify every path component; reject any symlink whose target escapes `workspace_root` (or any symlink component if strict `O_NOFOLLOW` mode is active).
 - **TOCTOU honesty:** On POSIX, open the final file descriptor with `os.O_RDONLY | os.O_NOFOLLOW` (and verify `S_ISREG(fstat(fd).st_mode)` and size via `fstat(fd)` before reading). Document that directory-component replacement between path resolution and `open` remains a residual OS-level TOCTOU limit unless `openat` directory-walk (`O_DIRECTORY | O_NOFOLLOW`) is used.
 - **Credential denylist (case-insensitive basename / relative-path match):** Always deny `.env`, `.env.*` *(except `.env.example`, `.env.sample`, `.env.template`)*, `credentials.json`, `token.json`, `.git-credentials`, `id_rsa`, `id_ed25519`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.crd`, `.git/config`, `.git/hooks/**`, and any path outside `workspace_root`.
-- **Size limit & preview cap (proposed defaults — confirm in DR-4):**
+- **Size limit & preview cap (confirmed under DR-4):**
   - Maximum file size on disk: **`262,144` bytes (256 KiB)** — files exceeding `max_file_bytes` are denied (`FILE_TOO_LARGE`) rather than loaded into memory.
   - Maximum returned preview: **`16,384` characters** (`max_chars` bounded by manifest `maximum`); if the decoded text exceeds `max_chars`, truncate cleanly and set `truncated: true`.
+  - Timeout per read: **`10` seconds**.
 - **Binary file behavior:** Inspect up to the first `8,192` bytes for NUL (`\x00`) bytes and decode strictly as UTF-8. If NUL bytes are present or UTF-8 decoding fails (`UnicodeDecodeError`), deny with `BINARY_FILE_UNSUPPORTED`—never return raw or lossy binary dumps.
 - **Denial behavior:** Return a structured policy error `{ "allowed": false, "error_code": "...", "message": "...", "audit_event_id": "..." }`. Messages MUST NOT include raw stack traces, secret values, or absolute host paths outside the workspace-relative path.
 - **Audit events (mandatory on every call):**
@@ -219,7 +220,7 @@ M0.1 executes **synchronously and locally**. Background workers, leases, and che
 
 ### 5.3 Invariants: Illegal Transitions, Budgets, Cancellation, Retries
 - **Illegal transitions:** MUST raise `InvalidStateTransitionError`, leave persisted state unchanged, and emit `workflow.invalid_transition` (`severity: "warning"`).
-- **Budget exhaustion:** Evaluated before every step start, tool call, and runtime invocation (and wall-clock checked on completion). Exceeding `max_steps`, `max_tool_calls`, `wall_clock_seconds`, `max_tokens`, or `max_cost_usd` emits `budget.exceeded` (`severity: "error"`), marks the active step `FAILED` (`error_code: "BUDGET_EXCEEDED"`), transitions the run to terminal `FAILED`, and performs **zero retries**.
+- **Budget exhaustion:** Evaluated before every step start, tool call, and runtime invocation (and wall-clock checked on completion). Default M0.1 run budgets (confirmed under `DR-4`): `max_steps = 20`, `max_tool_calls = 25`, `wall_clock_seconds = 60`, `max_tokens = 0` (mock), `max_cost_usd = 0.0`. Exceeding any ceiling emits `budget.exceeded` (`severity: "error"`), marks the active step `FAILED` (`error_code: "BUDGET_EXCEEDED"`), transitions the run to terminal `FAILED`, and performs **zero retries**.
 - **Cancellation (kill switch):** Checked before each step and tool call. Transitions any non-terminal run to `CANCELLED`, marks `PENDING`/`RUNNING`/`AWAITING_APPROVAL` steps `CANCELLED`, transitions any `PENDING` `ApprovalRequest` to `REVOKED` (`approval.revoked`), and emits `run.cancelled` (`severity: "warning"`).
 - **Retries:** Permitted ONLY when `idempotent == true` and `attempt < max_retries` on transient errors (`TIMEOUT`, `PROVIDER_ERROR`), with backoff recorded in `AuditEvent.metadata`. Non-idempotent actions are never auto-retried.
 
@@ -232,7 +233,7 @@ Local-only in M0.1 (SQLite WAL + append-only JSONL audit log), behind narrow rep
 ### 6.1 Single-Writer & Correlation ID Rules
 - **Single writer:** Only the `jaios_core` workflow engine writes to the SQLite database and `audit.jsonl`. CLI inspect commands and future external projections (e.g., Notion) are strictly read-only.
 - **Correlation ID propagation:** Every `Task` carries a UUID `correlation_id`. The runner propagates that exact UUID into every `WorkflowRun`, `StepExecution`, `ApprovalRequest`, `AuditEvent`, `ExecutionReport`, and `VerificationResult`.
-- **SQLite pragmas:** `PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;`. Database and JSONL files live in a configurable local state directory outside Git-tracked repositories (see DR-5).
+- **SQLite pragmas:** `PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;`. Database and JSONL files live outside Git-tracked repositories in the XDG state directory (`$XDG_STATE_HOME/jaios`, defaulting to `~/.local/state/jaios`) with an explicit `--state-dir` CLI override (`DR-5`, `ADR-0004` local half accepted).
 
 ### 6.2 SQLite Schema (M0.1 Minimal DDL)
 ```sql
@@ -398,13 +399,13 @@ Do **not** implement any of the following in M0.1:
 
 ---
 
-## 9. Open Decision Requests for Owner (Gate G1)
+## 9. Settled Gate G1 Decisions (Approved by Owner 2026-12-30)
 
-The Architect does **not** decide these items; owner approval is requested before E1 starts:
+All Gate G1 decision requests are settled for M0.1; no open decision requests remain before E1:
 
-1. **DR-1 — Canonical Python & validator version:** Handoff v2 Section 2 specifies **Python 3.12+**, while the local host currently runs **Python 3.10.12** with `jsonschema 3.2.0` (Draft 7 only). Confirm whether to provision Python 3.12+ (`uv`/`pyenv`) + `jsonschema>=4.20` before E1, or relax M0.1's minimum Python version to 3.10+.
-2. **DR-2 — Pydantic ↔ JSON Schema drift mechanism:** Handoff v2 Decision 4 locks JSON Schema as canonical. Confirm preferred CI mechanism: **(A)** generated Pydantic models (`datamodel-code-generator`) with a CI drift check, or **(B)** hand-authored Pydantic v2 models validated bi-directionally against `schemas/v1/*.schema.json` using `jsonschema` Draft 2020-12 in CI.
-3. **DR-3 — `ApprovalRequest.action_hash` canonical tuple (3-field vs. 5-field):** Accepted `ADR-0002` specifies `(tool_name, canonical_arguments, workspace_root)`, while Handoff v2 Section 6 specifies `(tool_name, canonical_json(arguments), workspace_root, tool_manifest_version, environment)`. Confirm the 5-tuple as authoritative (and approve an addendum note on `ADR-0002` and `approval-request.schema.json` description).
-4. **DR-4 — `read_workspace_file` & default run budget caps:** Confirm the proposed defaults in Sections 4 & 5: `max_file_bytes = 262144` (256 KiB), `max_preview_chars = 16384`, `timeout_seconds = 10`, and default M0.1 run budgets `max_steps = 20`, `max_tool_calls = 25`, `wall_clock_seconds = 60`, `max_tokens = 0` (mock).
-5. **DR-5 — Local state directory & `ADR-0004` partial promotion:** Confirm default runtime state directory convention (e.g., `$XDG_STATE_HOME/jaios` / `~/.local/state/jaios` with `--state-dir` CLI override, never inside a Git repo) and whether to promote `ADR-0004`'s local SQLite/JSONL decision to Accepted while keeping Neon deferred per Decision 6.
-6. **DR-6 — CI workflow creation timing:** `.github/workflows/` does not exist yet on `main` (and `.github/` is out of scope for `JAIOS-M01-A1`). Confirm whether initial CI (`pytest`, Draft 2020-12 schema checks, `ruff`, `mypy`, `detect-secrets`) lands in E1 or in a separate DevOps assignment before E1 merges.
+1. **DR-1 — Python runtime version (Settled):** Keep **Python 3.12+** as the M0.1 minimum. Provision Python 3.12+ inside the project `.venv` (with `jsonschema>=4.20` for Draft 2020-12 validation); leave the host system Python untouched.
+2. **DR-2 — Pydantic ↔ JSON Schema drift mechanism (Settled):** **Option B** — hand-written Pydantic v2 models in `src/jaios_core/contracts/` validated bidirectionally against `schemas/v1/*.schema.json` in CI (no code-generator dependency).
+3. **DR-3 — `ApprovalRequest.action_hash` canonical tuple (Settled):** Confirmed **5-tuple** `(tool_name, canonical_json(arguments), workspace_root, tool_manifest_version, environment)` so approvals bind manifest version and environment. `ADR-0002` and `schemas/v1/approval-request.schema.json` amended on this branch.
+4. **DR-4 — `read_workspace_file` & default run budget caps (Settled):** Confirmed **`262,144` bytes (256 KiB)** max file size, **`16,384` chars** max preview, **`10s`** timeout per read; default run ceilings **`20` steps**, **`25` tool calls**, **`60s`** wall-clock, **`0`** mock tokens/cost.
+5. **DR-5 — Local state directory & `ADR-0004` promotion (Settled):** Default to the XDG state directory (`$XDG_STATE_HOME/jaios`, fallback `~/.local/state/jaios`) with `--state-dir` CLI override (never inside a Git repo). `ADR-0004`'s local SQLite WAL + JSONL decision is promoted to **Accepted**; Neon/PostgreSQL remains **Deferred** per Decision 6.
+6. **DR-6 — CI workflow creation timing (Settled):** Initial `.github/workflows/` CI (`pytest`, Draft 2020-12 schema checks, `ruff`, `mypy`, `detect-secrets`) lands in **E1** (no separate DevOps assignment).

@@ -1,7 +1,7 @@
 # ADR-0002: Deterministic Workflows & Human-in-the-Loop (HITL) Approval Gates
 
-- **Status:** Accepted 2026-12-27 (Phase 0 Baseline)
-- **Date:** 2026-12-27
+- **Status:** Accepted 2026-12-27 (Phase 0 Baseline; Amended 2026-12-30 per Gate G1 DR-3)
+- **Date:** 2026-12-27 (Amended 2026-12-30)
 - **Deciders:** Jennifer McKinley (`@JenR8ed`)
 
 ## Context
@@ -14,7 +14,7 @@ Autonomous agent loops that directly invoke filesystem writes, shell commands, d
 2. **Mandatory risk-tiered tool policy:** Every tool declares a `risk_tier` (`read`, `local_write`, `external_write`, `destructive`) in `schemas/v1/tool-manifest.schema.json`.
    - `external_write` and `destructive` tools **MUST** set `requires_approval: true` (enforced by JSON Schema `if/then` constraint and runtime policy engine).
    - `local_write` defaults to approval-required unless explicitly scoped to a sandboxed workspace branch policy.
-3. **Cryptographically bound, expiring approvals:** Each `ApprovalRequest` binds to a SHA-256 `action_hash` over `(tool_name, canonical_arguments, workspace_root)` and carries a strict `expires_at` TTL. Approvals are single-use and fail closed on expiry, hash mismatch, or missing decision.
+3. **Cryptographically bound, expiring approvals:** Each `ApprovalRequest` binds to a SHA-256 `action_hash` over `(tool_name, canonical_json(arguments), workspace_root, tool_manifest_version, environment)` *(amended 2026-12-30 under Gate G1 DR-3 to bind `tool_manifest_version` and `environment` in addition to the initial 3-tuple)* and carries a strict `expires_at` TTL. Approvals are single-use and fail closed on expiry, hash mismatch, or missing decision.
 4. **Prompt-injection boundary:** Untrusted external content (`untrusted_inputs`) is explicitly separated from workflow instructions and screened deterministically before reaching model prompts or tool dispatchers.
 
 ## Consequences

@@ -63,7 +63,7 @@
     "action_hash": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$",
-      "description": "SHA-256 hex digest binding approval strictly to (tool_name, canonical_arguments, workspace_root)."
+      "description": "SHA-256 hex digest binding approval strictly to (tool_name, canonical_json(arguments), workspace_root, tool_manifest_version, environment)."
     },
     "status": {
       "type": "string",
