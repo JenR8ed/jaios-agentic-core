@@ -30,7 +30,8 @@ packages = ["src/jaios_core"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-strict_markers = true
+pythonpath = ["."]
+addopts = "--strict-markers"
 
 [tool.ruff]
 target-version = "py312"
