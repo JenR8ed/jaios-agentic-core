@@ -19,7 +19,7 @@ jaios-core = "jaios_core.cli:main"
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3,<9",
+    "pytest>=8.3,<10",
     "ruff>=0.8,<1",
     "mypy>=1.13,<2",
     "detect-secrets>=1.5,<2",
