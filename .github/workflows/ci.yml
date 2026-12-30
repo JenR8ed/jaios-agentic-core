@@ -70,8 +70,9 @@ jobs:
               sys.exit(1)
           PY
 
-      - name: Run M0.1 CLI smoke demo and verify clean workspace
+      - name: Run M0.1 CLI smoke demo and verify zero workspace mutations
         run: |
+          BEFORE="$(git status --porcelain)"
           .venv/bin/jaios-core run \
             --workflow architecture-summary \
             --workspace . \
@@ -92,4 +93,6 @@ jobs:
               stdout=subprocess.DEVNULL,
           )
           PY
-          test -z "$(git status --porcelain)"
+          AFTER="$(git status --porcelain)"
+          test "$BEFORE" = "$AFTER"
+          test -z "$(git status --porcelain --untracked-files=no)"
