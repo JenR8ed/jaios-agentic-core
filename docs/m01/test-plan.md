@@ -110,15 +110,17 @@ Maps all **10** M0.1 Definition of Done items from Handoff v2 Section 11 (`DoD-0
 
 ---
 
-## 3. Planned Fixture Inventory (`tests/fixtures/`)
+## 3. Fixture Inventory (Dynamic `tmp_path` Implementation)
 
-All fixtures MUST use low-entropy synthetic data and zero real credentials so `detect-secrets scan` returns `0` findings:
+All fixtures MUST use low-entropy synthetic data and zero real credentials so `detect-secrets scan` returns `0` findings.
 
-1. `tests/fixtures/sample_repo/` — minimal deterministic repo (`README.md`, `docs/overview.md`, `src/app.py`, `.env.example`, `.env.sample`, `.env.template`) for `architecture-summary` and allowed reads.
-2. `tests/fixtures/edge_files/` — `exact_256kib.txt` (`262,144` bytes), `oversized_256kib_plus_1.txt` (`262,145` bytes), `text_20k_chars.txt` (`20,000` UTF-8 chars), `binary_nul.bin` (contains `\x00`), `invalid_utf8.bin` (non-UTF-8 bytes, no NUL), `prompt_injection.md` (untrusted instruction payload).
-3. `tests/fixtures/denylist_workspace/` — generated dynamically inside `tmp_path` at test runtime (never committed to Git as `.env` or `credentials.json`) so `.gitignore` and `detect-secrets` stay clean while testing every denylist entry and symlink escape.
-4. `tests/fixtures/contracts/` — valid and invalid payloads for all 8 `schemas/v1/` contracts, including malformed `Task`, expired `ApprovalRequest`, 5-tuple `action_hash` mismatch vectors, and `completed` `ExecutionReport` with empty `evidence_refs`.
-5. `tests/fixtures/mock_scripts/` — deterministic `MockAgentAdapter` response scripts driving: happy-path `architecture-summary`, denied-tool recovery, budget exhaustion (steps, tool calls, tokens, cost), invalid structured output, and transient error retries.
+> **E1 Implementation Note (verified at Gate G3, 2026-12-30):** Rather than committing static files under `tests/fixtures/`, E1 generates all 5 fixture groups dynamically inside pytest `tmp_path` directories (`tests/conftest.py` and test modules). This satisfies all 37 automated checks (`QA-M01-01`–`QA-M01-37`) while keeping synthetic credential/binary edge files out of Git.
+
+1. Sample workspace (`sample_repo` fixture in `tests/conftest.py`) — minimal deterministic repo (`README.md`, `docs/README.md`, `src/app.py`, `.env.example`, `.env.sample`, `.env.template`) for `architecture-summary` and allowed reads.
+2. Edge files (generated in `tmp_path` by `tests/test_read_workspace_file.py`) — exact `262,144`-byte file, oversized `262,145`-byte file, `20,000`-char UTF-8 file, NUL-byte binary file, invalid UTF-8 file, POSIX FIFO, and prompt-injection payload.
+3. Denylist & symlink workspace (generated in `tmp_path` at test runtime) — tests all 16 credential denylist patterns, symlink escapes, and leaf `O_NOFOLLOW` without committing `.env` or `credentials.json` to Git.
+4. Contract vectors (`tests/test_contracts_and_drift.py` + `schemas/v1/examples/*.example.json`) — valid and invalid payloads for all 8 `schemas/v1/` contracts, malformed `Task`, expired `ApprovalRequest`, 5-tuple `action_hash` mismatch vectors, and `completed` `ExecutionReport` with empty `evidence_refs`.
+5. Mock scripts (`MockAgentAdapter(script=...)` in `tests/test_workflow_and_approvals.py` and `tests/test_audit_storage_and_cli.py`) — deterministic sequences driving `architecture-summary`, denied-tool recovery, budget exhaustion, invalid structured output, approval replay, and transient error retries.
 
 ---
 
